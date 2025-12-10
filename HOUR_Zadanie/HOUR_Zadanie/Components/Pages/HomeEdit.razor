@@ -1,0 +1,396 @@
+﻿@page "/edit/{id:int=0}"
+@page "/add"
+@rendermode InteractiveServer
+
+@using HOUR_Zadanie.Models;
+@using Microsoft.AspNetCore.Mvc
+
+@inject HOUR_Zadanie.Services.ITravelOrderService travelOrderService
+@inject NavigationManager NavigationManager
+
+
+
+<h3>Cestovný príkaz</h3>
+
+<form method="post" @onsubmit="Submit" @formname="travelOrder">
+    <div class="container">
+        <div class="row">
+        
+            <div class="col-sm-1">
+                <label for="Id">ID:</label>
+            </div>
+            <div class="col-sm-3">
+                <InputText @bind-Value="Model!.Id" DisplayName="Id" disabled="true" />
+            </div>
+        
+            <div class="col-sm-2">
+                <label for="Created">Dátum vytvorenia:</label>
+            </div>
+            <div class="col-sm-3">
+                <InputDate @bind-Value="Model!.Created" DisplayName="Created" disabled="true" />
+            </div>
+        </div>
+    </div>
+
+    <fieldset>
+         <legend>Miesto začiatku cesty</legend>
+         <div class="container">
+             <div class="row">
+         
+                <div class="col-sm-1">
+                    <label for="StartCityName">Mesto:</label>
+                </div>
+                <div class="col-sm-2">
+                    @* <InputHidden @bind-value="Model!.StartCityId" DisplayName="StartCityId" /> *@
+                    <AutoComplete @bind-Value="Model!.StartCityName" 
+                          TItem="HOUR_Zadanie.Models.City"
+                          DataProvider="CitiesDataProvider"
+                          PropertyName="Name"
+                          Placeholder="Zadajte mesto..." 
+                          OnChanged="(City city) => OnAutoCompleteChangedStartCity(city)" />
+                </div>
+
+                <div class="col-sm-1">
+                    <label for="StartCityCountry">Krajina:</label>
+                </div>
+                <div class="col-sm-3">
+                <InputText @bind-Value="Model!.StartCityCountry" DisplayName="StartCityCountry" disabled="true" />
+                </div>
+             </div>
+
+
+             <div class="row">
+                <div class="col-sm-1">
+                    <label for="StartCityLatitude">zem. šírka:</label>
+                </div>
+                <div class="col-sm-2">
+                    <InputText @bind-Value="Model!.StartCityLatitude" DisplayName="StartCityLatitude" disabled="true" />
+                </div>
+
+                <div class="col-sm-1">
+                    <label for="StartCityLongitude">zem. dĺžka:</label>
+                </div>
+                <div class="col-sm-2">
+                    <InputText @bind-Value="Model!.StartCityLongitude" DisplayName="StartCityLongitude" disabled="true" />
+                </div>
+            </div>
+        </div>
+    </fieldset>
+    <br />
+    <fieldset>
+        <legend>Miesto konca cesty</legend>
+        <div class="container">
+            <div class="row">
+
+                <div class="col-sm-1">
+                    <label for="EndCityName">Mesto:</label>
+                </div>
+                <div class="col-sm-2">
+                    @* <InputHidden @bind-value="Model!.EndCityId" DisplayName="EndCityId" /> *@
+                    <AutoComplete @bind-Value="Model!.EndCityName"
+                                  TItem="HOUR_Zadanie.Models.City"
+                                  DataProvider="CitiesDataProvider"
+                                  PropertyName="Name"
+                                  Placeholder="Zadajte mesto..."
+                                  OnChanged="(City city) => OnAutoCompleteChangedEndCity(city)" />
+
+                </div>
+
+                <div class="col-sm-1">
+                    <label for="EndCityCountry">Krajina:</label>
+                </div>
+                <div class="col-sm-3">
+                    <InputText @bind-Value="Model!.EndCityCountry" DisplayName="EndCityCountry" disabled="true" />
+                </div>
+
+            </div>
+
+            <div class="row">
+                <div class="col-sm-1">
+                    <label for="EndCityLatitude">zem. šírka:</label>
+                </div>
+                <div class="col-sm-2">
+                    <InputText @bind-Value="Model!.EndCityLatitude" DisplayName="EndCityLatitude" disabled="true" />
+                </div>
+
+                <div class="col-sm-1">
+                    <label for="EndCityLongitude">zem. dĺžka:</label>
+                </div>
+                <div class="col-sm-2">
+                    <InputText @bind-Value="Model!.EndCityLongitude" DisplayName="EndCityLongitude" disabled="true" />
+                </div>
+            </div>
+        </div>
+     </fieldset>
+    <br />
+
+    <fieldset>
+        <legend>Zamestnanec</legend>
+        <div class="container">
+            @* <HiddenInput @bind-Value="Model!.EmployeeId" DisplayName="EmployeeId" /> *@
+            <div class="row">
+                <div class="col-sm-1">
+                    <label for="PersonalNumber">Osobné číslo:</label>
+                </div>
+                <div class="col-sm-2">
+                    <AutoComplete @bind-Value="Model!.PersonalNumber"
+                              TItem="HOUR_Zadanie.Models.Employee"
+                              DataProvider="EmployeesDataProvider"
+                              PropertyName="PersonalNumber"
+                              Placeholder="Zadaj osobne číslo..."
+                              OnChanged="(Employee employee) => OnAutoCompleteChangedEmployee(employee)" />
+                </div>
+
+                <div class="col-sm-1">
+                    <label>Meno:</label>
+                </div>
+                <div class="col-sm-3">
+                    <InputText @bind-Value="Model!.FirstName" DisplayName="FirstName" disabled="true" />
+                </div>
+                
+                <div class="col-sm-1">
+                    <label>Priezvisko:</label>
+                </div>
+                <div class="col-sm-3">
+                    <InputText @bind-Value="Model!.Surname" DisplayName="Surname" disabled="true" />
+                </div>
+            </div>
+            <div class="row">                    
+                <div class="col-sm-1">
+                    <label>Dátum narodenia:</label>
+                </div>
+                <div class="col-sm-3">
+                    <InputDate @bind-Value="Model!.BirthDatum" DisplayName="BirthDatum" disabled="true" />
+                </div>
+                    
+                <div class="col-sm-1">
+                    <label>Rodné číslo:</label>
+                </div>
+                <div class="col-sm-3">
+                     <InputText @bind-Value="Model!.BirthNumber" DisplayName="BirthNumber" disabled="true" />
+                </div>
+            </div>
+        </div>
+     </fieldset>
+    <br />
+
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-2">
+                <label for="Started">Dátum a čas začiatku cesty:</label>
+            </div>
+            <div class="col-sm-2">
+                <InputDate @bind-Value="Model!.Started" DisplayName="Started" />
+            </div>
+            <div class="col-sm-2">
+                <TimeInput TValue="TimeOnly" @bind-Value="Model!.StartedTime" />
+            </div>
+        </div>
+        <div class="row detail-row">
+            <div class="col-sm-2">
+                <label for="Ended">Dátum a čas konca cesty:</label>
+            </div>
+            <div class="col-sm-2">
+                <InputDate @bind-Value="Model!.Ended" DisplayName="Ended" />
+            </div>
+            <div class="col-sm-2">
+                <TimeInput TValue="TimeOnly" @bind-Value="Model!.EndedTime" />
+            </div>
+        </div>
+    </div>
+
+
+    <br />
+    <fieldset>
+        <legend>Doprava</legend>
+        <div class="container">
+            <div class="row">
+                <div class="col-sm-2">
+                    <label>
+                        <InputCheckbox @bind-Value="Model!.Car" />
+                        &#128663; Služobné auto
+                    </label>
+                </div>
+                <div class="col-sm-1">
+                    <label>
+                        <InputCheckbox @bind-Value="Model!.Bus" />
+                        &#128653; Autobus
+                    </label>
+                </div>
+                <div class="col-sm-1">
+                    <label>
+                        <InputCheckbox @bind-Value="Model!.PublicTransport" />
+                        &#128654; MHD
+                    </label>
+                </div>
+                <div class="col-sm-1">
+                    <label>
+                        <InputCheckbox @bind-Value="Model!.OnFoot" />
+                        &#128694; Pešo
+                    </label>
+                </div>
+                <div class="col-sm-1">
+                    <label>
+                        <InputCheckbox @bind-Value="Model!.Train" />
+                        &#128646; Vlak
+                    </label>
+                </div>
+                <div class="col-sm-1">                
+                    <label>
+                        <InputCheckbox @bind-Value="Model!.Taxi" />
+                        &#128661; Taxi
+                    </label>
+                </div>
+                <div class="col-sm-1">
+                    <label>
+                        <InputCheckbox @bind-Value="Model!.Airplane" />
+                        &#x2708; Lietadlo
+                    </label>
+                </div>
+            </div>
+        </div>
+    </fieldset>
+    <br />
+    <div class="container">
+        <div class="row">
+            <div class="col-sm-1">
+                <label>Stav:</label>
+            </div>
+            <div class="col-sm-3">
+                <InputSelect DisplayName="Status" @bind-Value="Model!.Status">
+                    <option value="Vytvorený">Vytvorený</option>
+                    <option value="Schválený">Schválený</option>
+                    <option value="Vyúčtovaný">Vyúčtovaný</option>
+                    <option value="Zrušený">Zrušený</option>
+                </InputSelect>
+            </div>
+        </div> 
+    </div>
+    @if (errorMessage != string.Empty)
+    {
+        <Callout Type="CalloutType.Danger">
+            <strong>@errorMessage</strong>
+        </Callout>
+    }
+    <br />
+
+     <button type="submit" class="btn btn-primary">Uložiť</button>
+     <a type="button" class="btn btn-secondary" href="/">Naspäť na zoznam</a>
+     <AntiforgeryToken/>
+</form>
+
+
+@code 
+{
+    [Parameter]
+    public int id { get; set; } = 0;
+
+    [BindProperty]
+    private TravelOrderModelView? Model { get; set; } = new TravelOrderModelView();
+
+    public IEnumerable<City>? cities;
+    public IEnumerable<Employee>? employees;
+    string errorMessage = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {    
+        if (Model is null || Model!.Id is null)  // IsPostBack
+        {
+            if (id != 0)
+            {
+                Model = await travelOrderService.GetTravelOrderByIdAsync(id);
+            }
+        }
+    }
+
+    private async Task Submit()
+    {
+        if (Model is not null)
+        {
+            errorMessage = string.Empty;
+
+            if (Model.EmployeeId is null)
+                errorMessage += "Nezadaný zamestnanec. ";
+            if (Model.StartCityId is null)
+                errorMessage += "Nezadane štartovacie mesto. ";
+            if (Model.EndCityId is null)
+                errorMessage += "Nezadane koncové mesto. ";
+
+            if (!Model.Car && !Model.Train && !Model.PublicTransport && !Model.Airplane && !Model.Bus && !Model.Taxi && !Model.OnFoot)
+                errorMessage += "Nezadaná doprava. ";
+
+            if (!string.IsNullOrEmpty(errorMessage))
+            {
+                return;
+            }
+
+            Model.Started = Model.Started.Date.Add(Model.StartedTime.ToTimeSpan());
+            Model.Ended = Model.Ended.Date.Add(Model.EndedTime.ToTimeSpan());
+
+            if (Model.Id is not null)
+            {
+                await travelOrderService.UpdateTravelOrderAsync(Model);
+            }
+            else
+            {
+                await travelOrderService.CreateTravelOrderAsync(Model);
+            }
+        }
+        NavigationManager.NavigateTo("/", true);
+    }
+
+
+    private async Task<AutoCompleteDataProviderResult<City>> CitiesDataProvider(AutoCompleteDataProviderRequest<City> request)
+    {
+        if (cities is null)
+            cities = await travelOrderService.GetAllCitiesAsync();
+
+        return await Task.FromResult(request.ApplyTo(cities.OrderBy(city => city.Name)));
+    }
+
+    private void OnAutoCompleteChangedStartCity(City city)
+    {
+        if (Model is not null && city is not null)
+        {
+            Model.StartCityId = city.Id.ToString();
+            Model.StartCityName = city.Name;
+            Model.StartCityCountry = city.Country;
+            Model.StartCityLatitude = city.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            Model.StartCityLongitude = city.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
+
+    private void OnAutoCompleteChangedEndCity(City city)
+    {
+        if (Model is not null && city is not null)
+        {
+            Model.EndCityId = city.Id.ToString();
+            Model.EndCityName = city.Name;
+            Model.EndCityCountry = city.Country;
+            Model.EndCityLatitude = city.Latitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            Model.EndCityLongitude = city.Longitude.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+    }
+
+
+    private async Task<AutoCompleteDataProviderResult<Employee>> EmployeesDataProvider(AutoCompleteDataProviderRequest<Employee> request)
+    {
+        if (employees is null)
+            employees = await travelOrderService.GetAllEmployeesAsync();
+
+        return await Task.FromResult(request.ApplyTo(employees.OrderBy(employee => employee.PersonalNumber)));
+    }
+
+    private void OnAutoCompleteChangedEmployee(Employee employee)
+    {
+        if (Model is not null && employee is not null)
+        {
+            Model.EmployeeId = employee.Id.ToString();
+            Model.PersonalNumber = employee.PersonalNumber;
+            Model.FirstName = employee.FirstName;
+            Model.Surname = employee.Surname;
+            Model.BirthDatum = employee.BirthDatum;
+            Model.BirthNumber = employee.BirthNumber;
+        }
+    }
+}

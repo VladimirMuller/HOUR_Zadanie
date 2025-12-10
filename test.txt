@@ -1,0 +1,5 @@
+<select id="Status" name="Status" asp-for="Model!.Status"><option value="Zrušený">Zrušený</option>
+                    <option value="Vytvorený">Vytvorený</option>
+                    <option value="Schválený">Schválený</option>
+                    <option value="Vyúčtovaný">Vyúčtovaný</option>
+                    <option value="Zrušený">Zrušený</option></select>

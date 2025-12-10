@@ -1,0 +1,144 @@
+﻿@page "/"
+@using Microsoft.AspNetCore.Components.QuickGrid;
+@using HOUR_Zadanie.Models;
+@rendermode InteractiveServer
+
+@inject HOUR_Zadanie.Services.ITravelOrderService travelOrderService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Home</PageTitle>
+
+<div class="grid">
+    <QuickGrid Items="@items" Pagination="@pagination">
+        @* <PropertyColumn Property="@(c => c.Id)" Sortable="true" /> *@
+        <PropertyColumn Property="@(c => c.FirstName)" Title="Meno" Sortable="true" Align="Align.Left" />
+        <PropertyColumn Property="@(c => c.Surname)" Title="Priezvisko" Sortable="true" Align="Align.Left" />
+        <PropertyColumn Property="@(c => c.Created)" Title="Dátum vytvorenia" Format="dd.MM.yyyy" Sortable="true" Align="Align.Center" />
+        <PropertyColumn Property="@(c => c.StartCityName)" Title="Štart" Sortable="true" Align="Align.Left" />
+        <PropertyColumn Property="@(c => c.EndCityName)" Title="Koniec" Sortable="true" Align="Align.Left" />
+        <PropertyColumn Property="@(c => c.Started)" Title="Od" Format="dd.MM.yyyy HH:mm" Sortable="true" Align="Align.Left" />
+        <PropertyColumn Property="@(c => c.Ended)" Title="Do" Format="dd.MM.yyyy HH:mm" Sortable="true" Align="Align.Left" />
+
+        <TemplateColumn Context="c" Title="Sl. auto" Align="Align.Center">
+            @if (c.Car)
+            {
+                <input type="checkbox" checked disabled="disabled" />
+            }
+            else
+            {
+                <input type="checkbox" disabled="disabled" />
+            }
+        </TemplateColumn> 
+        <TemplateColumn Context="c" Title="Autobus" Align="Align.Center">
+            @if (c.Bus)
+            {
+                <input type="checkbox" checked disabled="disabled" />
+            }
+            else
+            {
+                <input type="checkbox" disabled="disabled" />
+            }
+        </TemplateColumn>
+        <TemplateColumn Context="c" Title="MHD" Align="Align.Center">
+            @if (c.PublicTransport)
+            {
+                <input type="checkbox" checked disabled="disabled" />
+            }
+            else
+            {
+                <input type="checkbox" disabled="disabled" />
+            }
+        </TemplateColumn>
+        <TemplateColumn Context="c" Title="Pešo" Align="Align.Center">
+            @if (c.OnFoot)
+            {
+                <input type="checkbox" checked disabled="disabled" />
+            }
+            else
+            {
+                <input type="checkbox" disabled="disabled" />
+            }
+        </TemplateColumn>
+        <TemplateColumn Context="c" Title="Vlak" Align="Align.Center">
+            @if (c.Train)
+            {
+                <input type="checkbox" checked disabled="disabled" />
+            }
+            else
+            {
+                <input type="checkbox" disabled="disabled" />
+            }
+        </TemplateColumn>
+        <TemplateColumn Context="c" Title="Taxi" Align="Align.Center">
+            @if (c.Taxi)
+            {
+                <input type="checkbox" checked disabled="disabled" />
+            }
+            else
+            {
+                <input type="checkbox" disabled="disabled" />
+            }
+        </TemplateColumn>
+        <TemplateColumn Context="c" Title="Lietadlo" Align="Align.Center">
+            @if (c.Airplane)
+            {
+                <input type="checkbox" checked disabled="disabled" />
+            }
+            else
+            {
+                <input type="checkbox" disabled="disabled" />
+            }
+        </TemplateColumn>
+        <PropertyColumn Property="@(c => c.Status)" Title="Stav" Align="Align.Left" />
+
+        <TemplateColumn Context="c">
+            <a href="@($"/edit/{c.Id}")" class="btn btn-secondary">Upraviť</a>&nbsp;
+
+            <Button Color="ButtonColor.Danger" @onclick="(() => ShowSaveConfirmationAsync(c.Id))">Vymazať</Button>
+        </TemplateColumn>
+    </QuickGrid>
+    <p>
+        <a href="/add" class="btn btn-primary"><span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Pridať</a>
+    </p>
+</div>
+
+<Paginator State="@pagination" />
+<ConfirmDialog @ref="dialog" />
+
+@code {
+    IQueryable<TravelOrderModelView>? items = null;
+
+    PaginationState pagination = new PaginationState { ItemsPerPage = 15 };
+    private ConfirmDialog dialog = new ConfirmDialog();
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        items = (await travelOrderService.GetAllTravelOrdersAsync()).AsQueryable();
+    }
+
+    private async void ShowSaveConfirmationAsync(string? id)
+    {
+        if (string.IsNullOrEmpty(id))
+            return;
+
+        var options = new ConfirmDialogOptions
+        {
+            YesButtonText = "Áno",
+            YesButtonColor = ButtonColor.Success,
+            NoButtonText = "Zatvoriť",
+            NoButtonColor = ButtonColor.Danger
+        };
+
+        bool confirmed = await dialog.ShowAsync(
+            title: "Vymazanie záznamu",
+            message1: "Skutočne chcete vymazať tento cestovný príkaz?",
+            confirmDialogOptions: options);
+
+        if (confirmed)
+        {
+            await travelOrderService.DeleteTravelOrderByIdAsync(int.Parse(id));
+            NavigationManager.NavigateTo("/", true);
+        }
+    }
+}
